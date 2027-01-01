@@ -1,12 +1,10 @@
 <?php
-session_start();
-if(isset($_SESSION['userid']))
-{
-    unset($_SESSION['userid']);
-}
+require __DIR__ . '/mysqli_connect.php';
+unset($_SESSION['userid'], $_SESSION['role'], $_SESSION['cap']);
+$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -76,15 +74,31 @@ if(isset($_SESSION['userid']))
             #9c88ff,#3cadeb);
             text-align: center;
         }
+        .a {max-width:100%}
+        .c {flex-shrink:0}
+        .b {min-width:0}
+        @media(max-height:700px){.a{top:2vh}}
+        @media(max-width:700px){
+            .a {width:min(440px,100%);height:auto;flex-direction:column;top:2vh}
+            .b {width:100%;height:clamp(90px,22vh,220px);background-position:center}
+            .c {width:100%;height:auto;padding:20px 0}
+            .d {height:auto;max-width:92%}
+            .d h1 {margin:0 0 12px}
+            .e {box-sizing:border-box;width:100%;margin:12px 0}
+            .g {position:static;margin:20px auto 0;max-width:100%}
+            #captcha_img {vertical-align:middle;max-width:42%;cursor:pointer}
+        }
     </style>
 </head>
 <body>
+    <?php showNotice() ?>
     <div class="a">
         <div class="b"></div>
         <div class="c">
             <div class="d">
                 <h1>图书馆登录</h1>
                 <form action="login_check.php" method="POST" role="form">
+                <?= tokenField() ?>
                 <input type="text" class="e" name="account" placeholder="请输入读者证号或管理员账号">
                 <input type="password" class="e" name="pass" placeholder="请输入密码">
                 <input type="text" class="e" name="capt" placeholder="请输入验证码" style="width:120px">
