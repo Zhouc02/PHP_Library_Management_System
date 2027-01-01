@@ -5,4 +5,6 @@
 
 原项目地址：https://github.com/withstars/Books-Mangement-System-php
 
-部分功能有些bug，反正我的web课程已经结束了，我也不管了🙃🙃🙃
+部分功能有些bug，反正我的web课程已经结束了，我也不管了 :)
+
+2027.1.1 GPT-6.3 Astra 重构代码
