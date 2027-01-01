@@ -1,53 +1,12 @@
-<!-- 此页面未使用！ -->
 <?php
-
-session_start();
-$userid=$_SESSION['userid'];
-include ('mysqli_connect.php');
-
-$state=$_GET['id'];
-
-if($state==1){
-    $sql="update reader_card set card_state=0 where reader_id={$userid}";
-    $res=mysqli_query($dbc,$sql);
-
-    if($res==1)
-    {
-        echo"<script>alert('挂失成功！')</script>";
-        echo "<script>window.location.href='reader_guashi.php'</script>";
-    }
-    else
-    {
-        echo"<script>alert('挂失失败！')</script>";
-        echo "<script>window.location.href='reader_guashi.php'</script>";
-    }
-
+require __DIR__ . '/mysqli_connect.php';
+$id = requireRole('reader');
+requirePost();
+$state = field('id');
+if (!in_array($state, ['0','1'], true)) {
+    reject('证件状态错误。');
 }
-else{
-
-    $sqla="update reader_card set card_state=1 where reader_id={$userid}";
-    $resa=mysqli_query($dbc,$sqla);
-
-    if($resa==1)
-    {
-        echo"<script>alert('取消挂失成功！')</script>";
-        echo "<script>window.location.href='reader_guashi.php'</script>";
-    }
-    else
-    {
-        echo"<script>alert('取消挂失失败！')</script>";
-        echo "<script>window.location.href='reader_guashi.php'</script>";
-    }
+if (change('UPDATE reader_card SET card_state=? WHERE reader_id=? AND card_state=?', [1-$state,$id,$state]) !== 1) {
+    reject('证件状态已经改变，请刷新。', 409);
 }
-
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-
-</body>
-</html>
+redirect('reader_guashi.php', $state ? '挂失成功！' : '已取消挂失！');

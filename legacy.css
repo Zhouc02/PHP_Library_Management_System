@@ -1,0 +1,24 @@
+/* 两个旧版独立入口原有的浅灰导航与表单 */
+* {box-sizing:border-box}
+body {font:14px/1.428 "Helvetica Neue",Arial,sans-serif;margin:0;text-align:center;color:#333}
+.admin {background:url("300046-106.jpg") no-repeat fixed;background-size:cover;color:antiquewhite}
+nav {display:flex;flex-wrap:wrap;align-items:center;color:#777;background:#f8f8f8;border-bottom:1px solid #e7e7e7}
+a,summary {display:block;color:inherit;text-decoration:none;padding:15px;cursor:pointer}
+summary::after {content:' ▾'}
+details {position:relative}
+details div {position:absolute;background:white;box-shadow:0 4px 8px #0002;min-width:110px;z-index:1}
+details div a {padding:8px}
+a:hover,.active {background:#e7e7e7;color:#555}
+.brand {font-size:18px}
+h1 {font-size:36px}
+h3 {font-size:24px;font-weight:500}
+h4 {font-size:18px;font-weight:500;margin:34px 0 100px}
+form {width:min(92%,920px);margin:auto}
+input,span {border:1px solid #ccc;border-radius:4px;padding:6px 12px;background:white;font:inherit;color:#555}
+input[type=password] {display:block;margin:0 auto 42px}
+input[type=submit],input[type=reset] {cursor:pointer}
+label {display:flex;margin-bottom:20px}
+span {background:#eee;border-radius:4px 0 0 4px;border-right:none}
+label input {flex:1;min-width:0;border-radius:0 4px 4px 0}
+@media(max-width:700px){a,summary{padding:10px}.brand{width:100%}nav{justify-content:center}h4{margin:20px 0 45px}}
+details:not([open]) div {display:none}

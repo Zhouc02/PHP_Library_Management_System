@@ -1,50 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-</head>
-<body>
-
-</body>
-</html>
 <?php
-session_start();
-include ('mysqli_connect.php');
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $acco = $_POST["account"];
-    $pw = $_POST["pass"];
-    $caps=$_POST["capt"];
+require __DIR__ . '/mysqli_connect.php';
+requirePost();
+$expected = $_SESSION['cap'] ?? '';
+unset($_SESSION['cap']);
+if ($expected === '' || !hash_equals($expected, field('capt', false))) {
+    redirect('index.php', '验证码错误，请重新输入!');
 }
-$adsql="select * from admin where admin_id={$acco} and password='{$pw}'";
-$adres=mysqli_query($dbc,$adsql);
-
-
-$resql="select * from reader_card where reader_id={$acco} and passwd='{$pw}'";
-$reres=mysqli_query($dbc,$resql);
-
-if($caps==$_SESSION["cap"])
-{}
-else{
-    echo "<script>alert('验证码错误，请重新输入!');window.location='index.php';</script>";
+$id = positiveId(field('account'), 2147483647);
+$password = field('pass');
+$admin = one('SELECT password FROM admin WHERE admin_id=?', [$id]);
+if ($admin && hash_equals((string)$admin['password'], $password)) {
+    $role = 'admin';
+} else {
+    $reader = one('SELECT passwd FROM reader_card WHERE reader_id=?', [$id]);
+    if (!$reader || !hash_equals((string)$reader['passwd'], $password)) {
+        redirect('index.php', '用户名或密码错误，请重新输入!');
+    }
+    $role = 'reader';
 }
-if(mysqli_num_rows($adres)==1){
-    session_start();
-    $_SESSION['userid']=$acco;
-    echo "<script>window.location='admin_index.php'</script>";
-
-}
-else if(mysqli_num_rows($reres)==1){
-
-    session_start();
-    $_SESSION['userid']=$acco;
-
-    echo "<script>window.location='reader_index.php'</script>";
-}
-else
-{
-    echo "<script>alert('用户名或密码错误，请重新输入!');window.location='index.php'
-   ;</script>";
-
-}
-?>
+session_regenerate_id(true);
+$_SESSION = ['userid'=>$id, 'role'=>$role, 'csrf'=>bin2hex(random_bytes(32))];
+redirect($role . '_index.php');

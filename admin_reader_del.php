@@ -1,42 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-
-</body>
-</html>
 <?php
-session_start();
-$userid=$_SESSION['userid'];
-include ('mysqli_connect.php');
-
-
-$delid=$_GET['id'];
-$sqla="select count(*) a from lend_list where reader_id={$delid} and back_date is NULL;";
-$resa=mysqli_query($dbc,$sqla);
-$resulta=mysqli_fetch_array($resa);
-
-if($resulta['a']==0) {
-    $sqla = "delete  from reader_card where reader_id={$delid} ;";
-    $sqlb = "delete  from reader_info where reader_id={$delid} ;";
-    $resa = mysqli_query($dbc, $sqla);
-    $resb = mysqli_query($dbc, $sqlb);
-
-    if ($resa == 1 && $resb == 1) {
-        echo "<script>alert('删除成功！')</script>";
-        echo "<script>window.location.href='admin_reader.php'</script>";
+require __DIR__ . '/mysqli_connect.php';
+requireRole('admin');
+requirePost();
+$id = positiveId(field('id'), 2147483647);
+transaction(function () use ($id) {
+    if (!one('SELECT reader_id FROM reader_card WHERE reader_id=? FOR UPDATE', [$id])) {
+        throw new DomainException('读者不存在。');
     }
-    else {
-        echo "删除失败！";
-        echo "<script>window.location.href='admin_reader.php'</script>";
+    if (one('SELECT sernum FROM lend_list WHERE reader_id=? AND back_date IS NULL FOR UPDATE', [$id])) {
+        throw new DomainException('读者有图书尚未归还。');
     }
-}
-else {
-    echo "<script>alert('不能删除该读者！')</script>";
-    echo "<script>window.location.href='admin_reader.php'</script>";
-}
-
-?>
+    change('DELETE FROM reader_card WHERE reader_id=?', [$id]);
+    change('DELETE FROM reader_info WHERE reader_id=?', [$id]);
+});
+redirect('admin_reader.php', '删除成功！');
